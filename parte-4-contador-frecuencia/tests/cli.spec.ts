@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 import { EXAMPLE_FILE, EXAMPLE_REPORT, PROJECT_ROOT, writeTempFile } from './helpers';
 
 const execFileAsync = promisify(execFile);
-const CLI_PATH = path.join(PROJECT_ROOT, 'src', 'word-frequency', 'cli.ts');
+const CLI_PATH = path.join(PROJECT_ROOT, 'src', 'cli.ts');
 
 interface CliOutcome {
   readonly code: number;
@@ -58,13 +58,13 @@ test.describe('CLI (proceso hijo)', () => {
 
     expect(outcome.code).toBe(1);
     expect(outcome.stdout).toBe('');
-    expect(outcome.stderr).toContain('Uso: npm run word-frequency');
+    expect(outcome.stderr).toContain('Uso: npm start --');
   });
 
   test('con mas de un argumento termina con codigo 1', async () => {
     const outcome = await runCli([EXAMPLE_FILE, EXAMPLE_FILE]);
 
     expect(outcome.code).toBe(1);
-    expect(outcome.stderr).toContain('Uso: npm run word-frequency');
+    expect(outcome.stderr).toContain('Uso: npm start --');
   });
 });

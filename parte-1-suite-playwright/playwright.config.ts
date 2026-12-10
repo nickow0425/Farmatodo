@@ -2,7 +2,7 @@
  * Configuracion global de Playwright del proyecto.
  *
  * Contenido: opciones del runner (paralelismo, timeouts, reporters), opciones comunes de los
- * contextos de navegador y la definicion de los dos proyectos de la suite.
+ * contextos de navegador y la definicion del proyecto de la suite.
  *
  * Responsabilidad: ser el unico punto donde se decide COMO se ejecutan las pruebas; los tests
  * y los page objects no contienen configuracion de entorno.
@@ -61,13 +61,6 @@ export default defineConfig({
       name: 'chromium',
       testMatch: '**/word-counter*.spec.ts',
       use: { ...devices['Desktop Chrome'] },
-    },
-    {
-      // Pruebas del analizador de frecuencia de palabras (parte 4). Es codigo Node puro, asi
-      // que este proyecto no declara perfil de dispositivo ni lanza navegador alguno para
-      // sus specs bajo `tests/word-frequency/`.
-      name: 'unitarios',
-      testMatch: '**/word-frequency/**/*.spec.ts',
     },
   ],
 });

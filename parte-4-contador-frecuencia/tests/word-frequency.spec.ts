@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { TextFileError } from '../../src/word-frequency/errors';
-import { createAnalyzer } from '../../src/word-frequency/create-analyzer';
+import { TextFileError } from '../src/errors';
+import { createAnalyzer } from '../src/create-analyzer';
 import { EXAMPLE_FILE, EXAMPLE_REPORT, lines, reportFor } from './helpers';
 
 test.describe('Ejemplo del enunciado', () => {

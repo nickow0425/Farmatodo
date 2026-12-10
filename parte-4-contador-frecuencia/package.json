@@ -1,16 +1,14 @@
 {
-  "name": "prueba-qa-farmatodo",
+  "name": "parte-4-contador-frecuencia",
   "version": "1.0.0",
-  "description": "Prueba tecnica QA Farmatodo - automatizacion E2E de wordcounter.net con Playwright y TypeScript",
+  "description": "Prueba tecnica QA Farmatodo - Parte 4: contador de frecuencia de palabras en TypeScript",
   "scripts": {
+    "start": "tsx src/cli.ts",
     "test": "playwright test",
     "test:ui": "playwright test --ui",
-    "test:headed": "playwright test --headed",
-    "report": "playwright show-report",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write .",
-    "word-frequency": "tsx src/word-frequency/cli.ts"
+    "format": "prettier --write ."
   },
   "keywords": [],
   "author": "",

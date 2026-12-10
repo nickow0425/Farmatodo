@@ -1,11 +1,11 @@
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { TestInfo } from '@playwright/test';
-import { createAnalyzer } from '../../src/word-frequency/create-analyzer';
+import { createAnalyzer } from '../src/create-analyzer';
 
 // Raiz del proyecto. Las rutas se resuelven desde aqui para que las pruebas no dependan de la
 // carpeta desde la que se lance Playwright.
-export const PROJECT_ROOT = path.resolve(__dirname, '..', '..');
+export const PROJECT_ROOT = path.resolve(__dirname, '..');
 
 export const EXAMPLE_FILE = path.join(PROJECT_ROOT, 'examples', 'ejemplo-farmatodo.txt');
 

@@ -2,7 +2,7 @@ import { createAnalyzer } from './create-analyzer';
 import { TextFileError } from './errors';
 import type { WordFrequencyAnalyzer } from './word-frequency-analyzer';
 
-const USAGE = 'Uso: npm run word-frequency -- <ruta-del-archivo>';
+const USAGE = 'Uso: npm start -- <ruta-del-archivo>';
 
 /**
  * Punto de entrada de la linea de comandos.
