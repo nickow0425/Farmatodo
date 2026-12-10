@@ -14,13 +14,15 @@ La Parte 4 (frecuencia de palabras) esta en `src/word-frequency/`; ver la seccio
 
 ## Requisitos
 
-- Node.js 20 o superior (probado con Node 26).
+- Node.js 20.19 o superior (probado con Node 26.15). Es el minimo que exige ESLint 10.
 - Acceso a internet (los tests ejecutan el sitio real).
 - VS Code con la extension **Playwright Test for VS Code** (`ms-playwright.playwright`), recomendada en `.vscode/extensions.json`.
 
 ## Instalacion
 
 ```bash
+git clone <url-del-repositorio>
+cd <carpeta-del-repositorio>
 npm install
 npx playwright install chromium
 ```
@@ -31,15 +33,16 @@ Se usa el Chromium que descarga Playwright (no el Chrome del sistema) para que l
 
 ### Consola
 
-| Comando               | Descripcion                                           |
-| --------------------- | ----------------------------------------------------- |
-| `npm test`            | Ejecuta toda la suite (headless)                      |
-| `npm run test:headed` | Ejecuta con el navegador visible                      |
-| `npm run test:ui`     | Abre el modo UI de Playwright                         |
-| `npm run report`      | Abre el reporte HTML de la ultima ejecucion           |
-| `npm run lint`        | ESLint (incluye reglas de `eslint-plugin-playwright`) |
-| `npm run typecheck`   | `tsc --noEmit` con `strict: true`                     |
-| `npm run format`      | Prettier                                              |
+| Comando                                   | Descripcion                                             |
+| ----------------------------------------- | ------------------------------------------------------- |
+| `npm test`                                | Ejecuta toda la suite (headless): Parte 1 y Parte 4     |
+| `npm run test:headed`                     | Ejecuta con el navegador visible                        |
+| `npm run test:ui`                         | Abre el modo UI de Playwright                           |
+| `npm run report`                          | Abre el reporte HTML de la ultima ejecucion             |
+| `npm run word-frequency -- <archivo.txt>` | Ejecuta el contador de frecuencia de palabras (Parte 4) |
+| `npm run lint`                            | ESLint (incluye reglas de `eslint-plugin-playwright`)   |
+| `npm run typecheck`                       | `tsc --noEmit` con `strict: true`                       |
+| `npm run format`                          | Prettier                                                |
 
 ### Pestana Testing de VS Code
 
@@ -52,7 +55,7 @@ Se usa el Chromium que descarga Playwright (no el Chrome del sistema) para que l
 4. Ejecutar todo, un grupo o un escenario con el boton de play; marcar _Show browser_ para verlo en vivo.
 5. Evidencia de la ejecucion: tras correr un escenario, se puede abrir su trace desde la pestana Testing (clic derecho sobre el test > _Open trace_) para ver paso a paso las acciones y la captura de cada instante. Cada test conserva ademas una captura final de pantalla, visible en el informe HTML (`npm run report`).
 
-`npx playwright test --list` muestra el mismo arbol por consola (27 tests).
+`npx playwright test --list` muestra el mismo arbol por consola: 58 tests en total, 27 del proyecto `chromium` (Parte 1) y 31 del proyecto `unitarios` (Parte 4).
 
 ## Escenarios
 
@@ -83,11 +86,20 @@ prueba-qa-farmatodo/
     word-frequency/             Parte 4: analizador de frecuencia de palabras y CLI
   tests/
     fixtures.ts                 Fixture `wordCounter`: abre el sitio y entrega el Page Object
-    word-counter.spec.ts        Tests data-driven agrupados con test.describe
+    word-counter.spec.ts        Parte 1: tests data-driven agrupados con test.describe
     data/
       scenarios.ts              Datos de prueba tipados con resultado esperado declarado
       text-builders.ts          Generacion de textos largos por codigo
+    word-frequency/             Parte 4: pruebas unitarias y de la CLI (sin navegador)
+      helpers.ts                Rutas, salida esperada del enunciado y utilidades comunes
+      word-frequency.spec.ts    Pruebas del analizador (26 tests)
+      cli.spec.ts               Pruebas de la CLI como proceso hijo (5 tests)
+  examples/                     Archivos de entrada de ejemplo para la Parte 4
   .vscode/                      Extension recomendada y ajustes
+  eslint.config.mjs             Reglas de ESLint
+  .prettierrc.json              Formato de Prettier
+  tsconfig.json                 TypeScript estricto
+  package.json                  Dependencias, scripts y version minima de Node
 ```
 
 ## Decisiones de diseno
@@ -100,14 +112,15 @@ prueba-qa-farmatodo/
 - **Sin sleeps**: no hay `waitForTimeout`. El sitio actualiza los contadores ~250 ms despues de escribir, por lo que se usa `expect.poll(...)` con reintento automatico hasta el timeout de `expect` (10 s). `getTopKeywords` toma una lectura atomica de la lista con `evaluateAll` para no mezclar estados intermedios. Se usa `expect.poll` y no `toHaveText` porque los valores se comparan ya normalizados (numeros, no cadenas con comas).
 - **Aserciones suaves en "Palabras y caracteres"**: un escenario reporta a la vez palabras y caracteres incorrectos en lugar de detenerse en el primero.
 - **Aislamiento**: cada test usa un contexto nuevo (el sitio persiste el texto en `localStorage`), y los tests corren en paralelo sin estado compartido.
-- **Aislamiento de terceros**: el fixture `page` aborta toda peticion fuera de `wordcounter.net` (anuncios y analitica, que no forman parte de lo probado). Sin esto, con 6 workers en paralelo la carga de publicidad saturaba el navegador y 5 de 81 ejecuciones (`--repeat-each=3`) agotaban el timeout; con el bloqueo, 81/81 pasan. La navegacion espera el evento `load` (por defecto): con `domcontentloaded` se observo una carrera real en la que el texto se escribia antes de que el sitio enlazara sus manejadores y los contadores quedaban en 0.
+- **Aislamiento de terceros**: el fixture `page` aborta toda peticion fuera de `wordcounter.net` y sus subdominios (anuncios y analitica, que no forman parte de lo probado). Sin esto, con varios workers en paralelo la carga de publicidad saturaba el navegador y algunos tests agotaban el timeout.
+- **Como se actualizan los contadores del sitio**: el sitio no escucha el evento `input`; recalcula con un retardo de unos 300 ms a partir de eventos de foco y de teclado. `fill()` funciona porque enfoca el area de texto. Por eso no se asume una actualizacion inmediata y las lecturas se hacen con `expect.poll`.
 - **Reporter propio** (`reporters/summary-reporter.ts`, clase que implementa `Reporter`): se registra en `playwright.config.ts` junto a `list` y `html`, por lo que se genera siempre en cada ejecucion. Imprime escenarios ejecutados, pasados, fallidos y la descripcion del error de cada fallo (sin codigos de color).
 - **Evidencia de ejecucion**: trace y screenshot se guardan en todos los tests (`trace: 'on'`, `screenshot: 'on'`), de modo que tambien los escenarios que pasan dejan evidencia visual. El video se descarto: en una corrida aislada el cierre de contexto con grabacion de video agoto el timeout en 5 tests bajo carga; el trace es mas util para depurar. `retries: 0` para que un fallo bloquee en el primer intento y no se enmascare una inestabilidad.
 - **Calidad**: TypeScript con `strict: true` (+ `noUncheckedIndexedAccess`), ESLint con `typescript-eslint` y `eslint-plugin-playwright`, Prettier.
 
 ## Suposiciones
 
-- Se evaluan los textos en ingles o sin palabras ambiguas para Keyword Density; los textos de relleno no usan stop words ni nombres propios ingleses que el sitio pueda excluir.
+- Se usan textos en ingles o sin palabras ambiguas para Keyword Density; los textos de relleno no usan stop words ni nombres propios ingleses que el sitio pueda excluir.
 - Solo se usa el navegador Chromium; no hay matriz multi-navegador.
 - Idioma de pagina `en-US` (configurado en `locale`) para obtener el mismo formato de numeros.
 - Porcentaje de Keyword Density = apariciones / total de apariciones de palabras no excluidas, redondeado al entero (mitad hacia arriba); los esperados ya incluyen ese redondeo.
@@ -118,6 +131,7 @@ prueba-qa-farmatodo/
 
 - La suite depende de un sitio externo en produccion: una caida o un cambio de selectores o reglas lo detectara como fallo.
 - Los tiempos por test (~7 s) estan dominados por la carga del sitio, no por las aserciones.
+- Con la maquina muy cargada (poca memoria libre y muchos navegadores abiertos) el sitio puede tardar en registrar el texto y algun test fallar por timeout. Si ocurre, volver a ejecutar o reducir el paralelismo: `npx playwright test --workers=3`.
 - No se cubren defectos conocidos del sitio (nombres propios tratados como stop words, tildes, espacios no separables, rendimiento con muchas lineas, persistencia con AutoSave desactivado, limite de 100k caracteres). Se documentaran como hallazgos en la Parte 2; no forman parte de esta suite porque fallarian a proposito.
 
 ## Reportes
@@ -125,18 +139,20 @@ prueba-qa-farmatodo/
 Cada ejecucion produce:
 
 1. Salida `list` con el avance por escenario.
-2. **Resumen en consola** del reporter propio, por ejemplo:
+2. **Resumen en consola** del reporter propio. Con `npm test` cuenta los tests de las dos partes (en el resumen se llaman "escenarios"); con `npx playwright test --project=chromium` solo los de la Parte 1 (27). Ejemplo con `npm test`:
 
 ```
 ==================== RESUMEN DE EJECUCION ====================
-Escenarios ejecutados : 27
-Escenarios pasados    : 27
+Escenarios ejecutados : 58
+Escenarios pasados    : 58
 Escenarios fallidos   : 0
 Estado global         : passed
 ==============================================================
 ```
 
-Ante fallos agrega la seccion `Detalle de fallos` con el nombre del escenario y el mensaje de error esperado/recibido. 3. **Reporte HTML** en `playwright-report/` (`npm run report` para abrirlo). Los artefactos de fallos quedan en `test-results/`.
+Ante fallos agrega la seccion `Detalle de fallos` con el nombre del escenario y el mensaje de error esperado/recibido.
+
+3. **Reporte HTML** en `playwright-report/` (`npm run report` para abrirlo). Los artefactos de cada ejecucion (capturas y traces) quedan en `test-results/`.
 
 ## Parte 4: frecuencia de palabras
 
@@ -144,7 +160,7 @@ Programa en TypeScript que lee un archivo de texto, cuenta palabras y caracteres
 
 ### Requisitos
 
-- Node.js 20 o superior. `tsx` (devDependency) ejecuta TypeScript directamente, sin paso de compilacion; se instala con `npm install`.
+- Node.js 20.19 o superior. `tsx` (devDependency) ejecuta TypeScript directamente, sin paso de compilacion; se instala con `npm install`.
 
 ### Como ejecutarlo
 
@@ -204,7 +220,7 @@ Cada pieza tiene una sola responsabilidad y el orquestador depende de interfaces
 - **Palabra**: secuencia de letras Unicode (incluye tildes y enie), digitos y marcas combinantes. Todo lo demas separa palabras. `Hola, mundo.` son 2 palabras.
 - **Mayusculas**: se ignoran; se cuenta y se muestra en minuscula (`Hola` = `hola`).
 - **Normalizacion Unicode**: el texto se pasa a NFC para que `é` compuesta y `e` + tilde combinante sean la misma palabra.
-- **Apostrofes y guiones**: se conservan si estan entre caracteres alfanumericos (`don't`, `rock-and-roll`; el apostrofe tipografico `’` equivale al recto). Al inicio, al final o solos separan: `'hola'` es `hola` y `--` no es palabra.
+- **Apostrofes y guiones**: se conservan si estan entre caracteres alfanumericos (`don't`, `rock-and-roll`; el apostrofe tipografico `’` tambien puede ir dentro de una palabra, pero `don’t` y `don't` se cuentan como palabras distintas porque se muestran tal cual). Al inicio, al final o solos separan: `'hola'` es `hola` y `--` no es palabra.
 - **Numeros**: son palabras (`2024`, `abc123`). El punto decimal separa: `3.14` son `3` y `14`.
 - **Solo signos**: `!!! ...` tiene 0 palabras; sus caracteres si se cuentan.
 - **Palabras en la salida**: la cifra `N words` es el total con repeticiones, no las distintas. La forma `1 words` no se pluraliza porque el formato debe ser exacto.
@@ -232,4 +248,4 @@ Sea **n** la longitud del texto en caracteres, **m** el numero total de palabras
 
 Para archivos que no caben en memoria, la alternativa es leer por streaming por bloques, tokenizando de forma incremental (cuidando las palabras partidas entre dos bloques) y actualizando el `Map` sin conservar la lista de palabras. El tiempo seguiria siendo O(n + k log k) y el espacio bajaria a O(k) mas el bloque en curso.
 
-Medicion indicativa: 200 000 palabras (1,2 millones de caracteres) se procesan en torno a 100-200 ms; la prueba exige menos de 1 segundo.
+Prueba de rendimiento: procesar 200 000 palabras (1,2 millones de caracteres) debe tardar menos de 1 segundo; en la maquina de desarrollo tarda unos pocos cientos de milisegundos. El umbral depende del reloj, asi que en un equipo muy cargado podria requerir ajuste.

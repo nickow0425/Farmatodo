@@ -54,8 +54,11 @@ export class WordCounterPage {
    * Abre la pagina principal del sitio (ruta `/` sobre el `baseURL` de la configuracion) y
    * espera a que el area de texto este lista para escribir.
    *
-   * Esperar a `toBeEditable` en vez de al evento `load` garantiza que el elemento que usan
-   * todos los tests ya acepta entrada, aunque queden recursos pendientes.
+   * `goto` espera el evento `load` y despues `toBeEditable` confirma que el elemento que usan
+   * todos los tests ya acepta entrada. Ninguna de las dos esperas garantiza que el sitio haya
+   * terminado de enlazar sus manejadores de eventos (el sitio recalcula los contadores a
+   * partir de eventos de foco y teclado); por eso los specs leen los contadores con
+   * `expect.poll` y no asumen que se actualicen de inmediato.
    *
    * @throws Error si la navegacion falla o si el area de texto no queda editable dentro del
    * timeout de `expect`.
@@ -108,7 +111,7 @@ export class WordCounterPage {
    * muestra.
    *
    * Toda la lista se extrae con un unico `evaluateAll`: la lectura ocurre en una sola
-   * evaluacion dentro de la pagina y produce una instantanea coherente. Consultar fila por
+   * pasada dentro de la pagina y produce una instantanea coherente. Consultar fila por
    * fila con varios `textContent` abriria la posibilidad de mezclar datos de dos
    * renderizados si el sitio redibuja la lista entre una lectura y otra, y costaria un viaje
    * al navegador por cada campo. Ademas, `evaluateAll` no espera elementos: con la lista
@@ -146,7 +149,7 @@ export class WordCounterPage {
    * Devuelve el texto del mensaje de lista vacia, sin espacios sobrantes en los extremos.
    *
    * @returns Texto del mensaje, o cadena vacia si el elemento no tiene contenido.
-   * @throws Error si el elemento no aparece en el DOM dentro del timeout de la accion.
+   * @throws Error si el elemento no aparece en el DOM antes de agotarse el timeout del test.
    */
   async getEmptyKeywordsMessage(): Promise<string> {
     return (await this.emptyKeywordsMessage.textContent())?.trim() ?? '';

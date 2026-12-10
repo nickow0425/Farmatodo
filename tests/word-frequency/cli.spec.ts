@@ -1,10 +1,11 @@
 import { execFile } from 'node:child_process';
+import path from 'node:path';
 import { promisify } from 'node:util';
 import { expect, test } from '@playwright/test';
-import { EXAMPLE_FILE, EXAMPLE_REPORT, writeTempFile } from './helpers';
+import { EXAMPLE_FILE, EXAMPLE_REPORT, PROJECT_ROOT, writeTempFile } from './helpers';
 
 const execFileAsync = promisify(execFile);
-const CLI_PATH = 'src/word-frequency/cli.ts';
+const CLI_PATH = path.join(PROJECT_ROOT, 'src', 'word-frequency', 'cli.ts');
 
 interface CliOutcome {
   readonly code: number;
@@ -19,7 +20,7 @@ async function runCli(args: string[]): Promise<CliOutcome> {
     const { stdout, stderr } = await execFileAsync(
       process.execPath,
       ['--import', 'tsx', CLI_PATH, ...args],
-      { encoding: 'utf8', env },
+      { encoding: 'utf8', env, cwd: PROJECT_ROOT },
     );
     return { code: 0, stdout, stderr };
   } catch (error) {

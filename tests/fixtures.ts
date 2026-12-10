@@ -38,7 +38,7 @@ export const test = base.extend<Fixtures>({
    */
   page: async ({ page }, use) => {
     await page.route(
-      (url) => !url.hostname.endsWith(SITE_HOST),
+      (url) => url.hostname !== SITE_HOST && !url.hostname.endsWith(`.${SITE_HOST}`),
       (route) => route.abort(),
     );
     await use(page);

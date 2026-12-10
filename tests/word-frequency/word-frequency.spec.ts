@@ -76,7 +76,7 @@ test.describe('Normalizacion de palabras', () => {
     expect(report).toBe(lines('4 words', '23 characters', '', "don't: 2", 'dont: 1', 'hola: 1'));
   });
 
-  test('trata el apostrofe tipografico como el recto', async ({}, testInfo) => {
+  test('acepta el apostrofe tipografico dentro de la palabra', async ({}, testInfo) => {
     const report = await reportFor(testInfo, 'don\u2019t');
 
     expect(report).toBe(lines('1 words', '5 characters', '', 'don\u2019t: 1'));
