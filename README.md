@@ -8,7 +8,7 @@ La suite valida, con la configuracion por defecto del sitio (sin tocar settings,
 
 1. Numero de **palabras**.
 2. Numero de **caracteres**.
-3. Las **3 palabras mas repetidas** con su conteo y porcentaje (seccion *Keyword Density*).
+3. Las **3 palabras mas repetidas** con su conteo y porcentaje (seccion _Keyword Density_).
 
 La Parte 4 (frecuencia de palabras) vivira en `src/word-frequency/` dentro de este mismo repositorio. La carpeta esta reservada y vacia.
 
@@ -31,15 +31,15 @@ Se usa el Chromium que descarga Playwright (no el Chrome del sistema) para que l
 
 ### Consola
 
-| Comando                | Descripcion                                      |
-| ---------------------- | ------------------------------------------------ |
-| `npm test`             | Ejecuta toda la suite (headless)                 |
-| `npm run test:headed`  | Ejecuta con el navegador visible                 |
-| `npm run test:ui`      | Abre el modo UI de Playwright                    |
-| `npm run report`       | Abre el reporte HTML de la ultima ejecucion      |
-| `npm run lint`         | ESLint (incluye reglas de `eslint-plugin-playwright`) |
-| `npm run typecheck`    | `tsc --noEmit` con `strict: true`                |
-| `npm run format`       | Prettier                                         |
+| Comando               | Descripcion                                           |
+| --------------------- | ----------------------------------------------------- |
+| `npm test`            | Ejecuta toda la suite (headless)                      |
+| `npm run test:headed` | Ejecuta con el navegador visible                      |
+| `npm run test:ui`     | Abre el modo UI de Playwright                         |
+| `npm run report`      | Abre el reporte HTML de la ultima ejecucion           |
+| `npm run lint`        | ESLint (incluye reglas de `eslint-plugin-playwright`) |
+| `npm run typecheck`   | `tsc --noEmit` con `strict: true`                     |
+| `npm run format`      | Prettier                                              |
 
 ### Pestana Testing de VS Code
 
@@ -49,7 +49,7 @@ Se usa el Chromium que descarga Playwright (no el Chrome del sistema) para que l
    - `Palabras y caracteres`
    - `Keyword Density - lista vacia`
    - `Keyword Density - palabras mas repetidas`
-4. Ejecutar todo, un grupo o un escenario con el boton de play; marcar *Show browser* para verlo en vivo.
+4. Ejecutar todo, un grupo o un escenario con el boton de play; marcar _Show browser_ para verlo en vivo.
 
 `npx playwright test --list` muestra el mismo arbol por consola (27 tests).
 
@@ -57,11 +57,11 @@ Se usa el Chromium que descarga Playwright (no el Chrome del sistema) para que l
 
 Cada escenario es un `test()` individual, con nombre en espanol. Los datos estan en `tests/data/scenarios.ts` (T1 a T22 sin numeracion continua: se conservan los identificadores aprobados).
 
-| Grupo | Escenarios |
-| --- | --- |
-| Palabras y caracteres (18 tests) | T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T16, T17, T18, T19, T20, T21 (apostrofes), T22 (numeros) |
-| Keyword Density - lista vacia (1) | T1 (mensaje "Start typing your document to get a list of most used keywords") |
-| Keyword Density - top 3 (8) | T3, T4, T5, T6, T17, T18, T19, T20 |
+| Grupo                             | Escenarios                                                                                             |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Palabras y caracteres (18 tests)  | T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T16, T17, T18, T19, T20, T21 (apostrofes), T22 (numeros) |
+| Keyword Density - lista vacia (1) | T1 (mensaje "Start typing your document to get a list of most used keywords")                          |
+| Keyword Density - top 3 (8)       | T3, T4, T5, T6, T17, T18, T19, T20                                                                     |
 
 T11, T16, T21 y T22 validan solo palabras y caracteres (tildes, apostrofes y numeros se excluyen de Keyword Density a proposito).
 
@@ -101,7 +101,7 @@ prueba-qa-farmatodo/
 - **Aislamiento**: cada test usa un contexto nuevo (el sitio persiste el texto en `localStorage`), y los tests corren en paralelo sin estado compartido.
 - **Aislamiento de terceros**: el fixture `page` aborta toda peticion fuera de `wordcounter.net` (anuncios y analitica, que no forman parte de lo probado). Sin esto, con 6 workers en paralelo la carga de publicidad saturaba el navegador y 5 de 81 ejecuciones (`--repeat-each=3`) agotaban el timeout; con el bloqueo, 81/81 pasan. Ademas `goto` usa `waitUntil: 'domcontentloaded'`.
 - **Reporter propio** (`reporters/summary-reporter.ts`, clase que implementa `Reporter`): se registra en `playwright.config.ts` junto a `list` y `html`, por lo que se genera siempre en cada ejecucion. Imprime escenarios ejecutados, pasados, fallidos y la descripcion del error de cada fallo (sin codigos de color).
-- **Artefactos de fallo**: trace, screenshot y video se conservan solo en fallos (`retain-on-failure`). `retries: 0` para que un fallo bloquee en el primer intento y no se enmascare una inestabilidad.
+- **Artefactos de fallo**: trace y screenshot se conservan solo en fallos (`retain-on-failure` / `only-on-failure`). El video se descarto: en una corrida aislada el cierre de contexto con grabacion de video agoto el timeout en 5 tests bajo carga; el trace es mas util para depurar. `retries: 0` para que un fallo bloquee en el primer intento y no se enmascare una inestabilidad.
 - **Calidad**: TypeScript con `strict: true` (+ `noUncheckedIndexedAccess`), ESLint con `typescript-eslint` y `eslint-plugin-playwright`, Prettier.
 
 ## Suposiciones
@@ -135,5 +135,4 @@ Estado global         : passed
 ==============================================================
 ```
 
-   Ante fallos agrega la seccion `Detalle de fallos` con el nombre del escenario y el mensaje de error esperado/recibido.
-3. **Reporte HTML** en `playwright-report/` (`npm run report` para abrirlo). Los artefactos de fallos quedan en `test-results/`.
+Ante fallos agrega la seccion `Detalle de fallos` con el nombre del escenario y el mensaje de error esperado/recibido. 3. **Reporte HTML** en `playwright-report/` (`npm run report` para abrirlo). Los artefactos de fallos quedan en `test-results/`.
