@@ -20,7 +20,7 @@ export class WordCounterPage {
   }
 
   async open(): Promise<void> {
-    await this.page.goto('/', { waitUntil: 'domcontentloaded' });
+    await this.page.goto('/');
     await expect(this.textArea).toBeEditable();
   }
 
