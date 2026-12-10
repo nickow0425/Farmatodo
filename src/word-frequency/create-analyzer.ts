@@ -6,6 +6,12 @@ import { TextFileReader } from './text-file-reader';
 import { WordFrequencyAnalyzer } from './word-frequency-analyzer';
 import { WordTokenizer } from './word-tokenizer';
 
+/**
+ * Raiz de composicion: unico lugar que conoce las implementaciones
+ * concretas y las inyecta en el analizador.
+ *
+ * @returns Analizador listo para usar con la configuracion por defecto.
+ */
 export function createAnalyzer(): WordFrequencyAnalyzer {
   return new WordFrequencyAnalyzer({
     reader: new TextFileReader(),
