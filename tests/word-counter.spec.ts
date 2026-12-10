@@ -47,8 +47,9 @@ test.describe('Palabras y caracteres', () => {
       // normalizado (el sitio muestra "10,000" y `getWordCount` lo devuelve como 10000), no
       // el texto del elemento. `poll` reejecuta la lectura completa hasta que el valor
       // coincide o se agota el timeout de `expect`; asi tolera que el sitio recalcule el
-      // contador un instante despues de escribir. Un error de lectura dentro de `poll`
-      // tambien se reintenta.
+      // contador un instante despues de escribir. Solo se reintenta cuando el valor leido
+      // no coincide; si la lectura lanza una excepcion (por ejemplo, un elemento ausente),
+      // `poll` la propaga de inmediato y el test falla sin esperar el timeout.
       // Las dos aserciones son suaves: si fallan ambas, el informe muestra las dos.
       await softExpect
         .poll(() => wordCounter.getWordCount(), { message: 'numero de palabras' })

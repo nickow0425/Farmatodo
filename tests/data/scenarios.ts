@@ -80,7 +80,10 @@ export const scenarios: readonly ScenarioData[] = [
     // Caracteres: la frase completa mide 104 contando espacios y signos. En el ranking,
     // quick (quick, Quick, quick), fox (3 veces) y dog (3 veces) aparecen 3 veces cada una;
     // "the" aparece 4 veces pero es stop word y no figura. Las tres empatan en 3 y se ordenan
-    // por primera aparicion en el texto: quick, fox, dog. El 19% es el que muestra el sitio.
+    // por primera aparicion en el texto: quick, fox, dog. El porcentaje se calcula sobre las
+    // apariciones de las palabras que no son stop words: 3 + 3 + 3 de las tres repetidas mas
+    // 1 de cada una de brown, jumps, over, lazy, barks, runs y away = 16. Por tanto 3/16 =
+    // 18,75%, que el sitio redondea a 19%.
     name: 'T4 - Oracion con stop words y palabras repetidas',
     text: 'The quick brown fox jumps over the lazy dog. The dog barks, and the fox runs away. Quick fox, quick dog!',
     expectedWords: 21,
