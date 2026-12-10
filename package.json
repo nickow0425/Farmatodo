@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "prueba-qa-farmatodo",
   "version": "1.0.0",
   "description": "Prueba tecnica QA Farmatodo - automatizacion E2E de wordcounter.net con Playwright y TypeScript",
@@ -9,7 +9,8 @@
     "report": "playwright show-report",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "word-frequency": "tsx src/word-frequency/cli.ts"
   },
   "keywords": [],
   "author": "",
@@ -23,6 +24,7 @@
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-playwright": "^2.12.2",
     "prettier": "^3.10.2",
+    "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0"
   }
