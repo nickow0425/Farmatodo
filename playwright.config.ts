@@ -46,11 +46,13 @@ export default defineConfig({
     // Fija el idioma del navegador para que el sitio no cambie textos ni formato numerico
     // segun la maquina donde se ejecute.
     locale: 'en-US',
-    // Conserva el trace solo si el test falla; asi se puede depurar sin pagar el costo de
-    // guardarlo en los tests que pasan.
-    trace: 'retain-on-failure',
-    // Captura de pantalla unicamente cuando el test falla.
-    screenshot: 'only-on-failure',
+    // Graba el trace de TODOS los tests (pasen o fallen). Es la evidencia paso a paso de la
+    // ejecucion: acciones, capturas de cada instante, red y consola. Se abre desde el informe
+    // HTML o desde la pestana Testing de VS Code (clic derecho > "Open trace").
+    trace: 'on',
+    // Captura de pantalla final de TODOS los tests: deja constancia visual del estado del
+    // sitio (texto escrito, contadores y Keyword Density) al terminar cada escenario.
+    screenshot: 'on',
   },
   projects: [
     {

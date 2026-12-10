@@ -50,6 +50,7 @@ Se usa el Chromium que descarga Playwright (no el Chrome del sistema) para que l
    - `Keyword Density - lista vacia`
    - `Keyword Density - palabras mas repetidas`
 4. Ejecutar todo, un grupo o un escenario con el boton de play; marcar _Show browser_ para verlo en vivo.
+5. Evidencia de la ejecucion: tras correr un escenario, se puede abrir su trace desde la pestana Testing (clic derecho sobre el test > _Open trace_) para ver paso a paso las acciones y la captura de cada instante. Cada test conserva ademas una captura final de pantalla, visible en el informe HTML (`npm run report`).
 
 `npx playwright test --list` muestra el mismo arbol por consola (27 tests).
 
@@ -101,7 +102,7 @@ prueba-qa-farmatodo/
 - **Aislamiento**: cada test usa un contexto nuevo (el sitio persiste el texto en `localStorage`), y los tests corren en paralelo sin estado compartido.
 - **Aislamiento de terceros**: el fixture `page` aborta toda peticion fuera de `wordcounter.net` (anuncios y analitica, que no forman parte de lo probado). Sin esto, con 6 workers en paralelo la carga de publicidad saturaba el navegador y 5 de 81 ejecuciones (`--repeat-each=3`) agotaban el timeout; con el bloqueo, 81/81 pasan. La navegacion espera el evento `load` (por defecto): con `domcontentloaded` se observo una carrera real en la que el texto se escribia antes de que el sitio enlazara sus manejadores y los contadores quedaban en 0.
 - **Reporter propio** (`reporters/summary-reporter.ts`, clase que implementa `Reporter`): se registra en `playwright.config.ts` junto a `list` y `html`, por lo que se genera siempre en cada ejecucion. Imprime escenarios ejecutados, pasados, fallidos y la descripcion del error de cada fallo (sin codigos de color).
-- **Artefactos de fallo**: trace y screenshot se conservan solo en fallos (`retain-on-failure` / `only-on-failure`). El video se descarto: en una corrida aislada el cierre de contexto con grabacion de video agoto el timeout en 5 tests bajo carga; el trace es mas util para depurar. `retries: 0` para que un fallo bloquee en el primer intento y no se enmascare una inestabilidad.
+- **Evidencia de ejecucion**: trace y screenshot se guardan en todos los tests (`trace: 'on'`, `screenshot: 'on'`), de modo que tambien los escenarios que pasan dejan evidencia visual. El video se descarto: en una corrida aislada el cierre de contexto con grabacion de video agoto el timeout en 5 tests bajo carga; el trace es mas util para depurar. `retries: 0` para que un fallo bloquee en el primer intento y no se enmascare una inestabilidad.
 - **Calidad**: TypeScript con `strict: true` (+ `noUncheckedIndexedAccess`), ESLint con `typescript-eslint` y `eslint-plugin-playwright`, Prettier.
 
 ## Suposiciones
